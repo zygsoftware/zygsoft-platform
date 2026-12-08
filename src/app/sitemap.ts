@@ -35,8 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         { url: `${BASE}/blog-haberler`, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 0.8 },
         { url: `${BASE}/en/blog`, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 0.8 },
         ...both("/contact",      { changeFrequency: "monthly", priority: 0.7 }),
-        ...both("/dijital-urunler",  { changeFrequency: "weekly",  priority: 0.8 }),
-        ...both("/dijital-urunler/hukuk-araclari-paketi", { changeFrequency: "weekly", priority: 0.9 }),
+
         ...both("/terms",        { changeFrequency: "yearly",  priority: 0.3 }),
         ...both("/privacy",      { changeFrequency: "yearly",  priority: 0.3 }),
         ...both("/kvkk",         { changeFrequency: "yearly",  priority: 0.3 }),

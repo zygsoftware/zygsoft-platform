@@ -72,7 +72,7 @@ export function HeroSection() {
 
           <div className="flex flex-col items-start gap-5 sm:flex-row sm:gap-6">
             <Link
-              href="/dijital-urunler/hukuk-araclari-paketi"
+              href="/services"
               onMouseEnter={() => setOrbitFocus("products")}
               onMouseLeave={() => setOrbitFocus(null)}
               onFocus={() => setOrbitFocus("products")}

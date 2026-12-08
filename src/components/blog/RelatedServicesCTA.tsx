@@ -11,16 +11,16 @@ export function RelatedServicesCTA({ locale }: RelatedServicesCTAProps) {
     const isTr = locale === "tr";
     const services = [
         {
-            href: "/dijital-urunler/hukuk-araclari-paketi",
+            href: "/services/web-ve-uygulama-gelistirme",
             icon: FileText,
-            title: isTr ? "Hukuk Araçları Paketi" : "Legal Tools Suite",
-            desc: isTr ? "UYAP uyumlu belge dönüştürme araçları" : "UYAP-compatible document conversion tools",
+            title: isTr ? "Web ve Uygulama Geliştirme" : "Web & Application Development",
+            desc: isTr ? "Kurumsal siteler ve özel yazılımlar" : "Corporate sites and custom software",
         },
         {
-            href: "/dijital-urunler/hukuk-araclari-paketi",
+            href: "/services/dijital-strateji-ve-pazarlama",
             icon: FileStack,
-            title: isTr ? "Belge Araçları Paketi" : "Document Tools Package",
-            desc: isTr ? "PDF, OCR, birleştirme ve daha fazlası" : "PDF, OCR, merge and more",
+            title: isTr ? "Dijital Strateji ve Pazarlama" : "Digital Strategy & Marketing",
+            desc: isTr ? "Görünürlük ve büyüme planı" : "Visibility and growth planning",
         },
     ];
 

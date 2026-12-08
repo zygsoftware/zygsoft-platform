@@ -20,7 +20,7 @@ export function Footer() {
     ];
 
     const featuredLinks = [
-        { label: t("products"), href: "/dijital-urunler/hukuk-araclari-paketi" },
+        { label: nav("services"), href: "/services" },
         { label: s("webDev"), href: "/services/web-ve-uygulama-gelistirme" },
         { label: s("branding"), href: "/services/marka-kimligi-ve-grafik-tasarim" },
         { label: s("digitalStrategy"), href: "/services/dijital-strateji-ve-pazarlama" },
@@ -62,13 +62,6 @@ export function Footer() {
                         </p>
 
                         <div className="mt-5 flex flex-wrap gap-3">
-                            <Link
-                                href="/dijital-urunler"
-                                className="footer-action-secondary inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2.5 text-[11px] font-black uppercase tracking-[0.18em] text-white transition-colors hover:border-white/40 hover:bg-white/5"
-                            >
-                                {t("products")}
-                                <ArrowUpRight size={14} />
-                            </Link>
                             <Link
                                 href="/contact"
                                 className="footer-action-primary inline-flex items-center gap-2 rounded-full bg-[#e6c800] px-4 py-2.5 text-[11px] font-black uppercase tracking-[0.18em] text-[#313434] transition-colors hover:bg-[#d4b800]"

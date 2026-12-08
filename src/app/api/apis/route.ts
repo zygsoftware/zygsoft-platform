@@ -12,6 +12,9 @@ async function isAdmin() {
 
 export async function GET(req: Request) {
     try {
+        if (!(await isAdmin())) {
+            return NextResponse.json({ error: "Yetkisiz erişim" }, { status: 403 });
+        }
         const apis = await prisma.apiConnection.findMany({
             orderBy: { createdAt: "desc" },
         });

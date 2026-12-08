@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { signIn, useSession } from "next-auth/react";
 import {
     ArrowRight,
     BookOpen,
@@ -25,7 +24,7 @@ import { BlogPostCard, type BlogPostCardData } from "@/components/blog/BlogPostC
 import { createRevealUp } from "@/components/ui/motion";
 import { NEWS_CATEGORY_SLUG } from "@/lib/news";
 
-type ContentFilter = "all" | "blog" | "news" | "liked";
+type ContentFilter = "all" | "blog" | "news";
 
 type CountedCategory = {
     slug: string;
@@ -42,12 +41,10 @@ type CountedTag = {
 };
 
 export default function BlogPage() {
-    const { status } = useSession();
     const t = useTranslations("Blog");
     const locale = useLocale();
     const isTr = locale === "tr";
     const reducedMotion = !!useReducedMotion();
-    const isAuthenticated = status === "authenticated";
 
     const [posts, setPosts] = useState<BlogPostCardData[]>([]);
     const [featured, setFeatured] = useState<BlogPostCardData | null>(null);
@@ -59,7 +56,6 @@ export default function BlogPage() {
     const [totalResults, setTotalResults] = useState(0);
     const [sortBy, setSortBy] = useState<"newest" | "popular">("newest");
     const [contentFilter, setContentFilter] = useState<ContentFilter>("all");
-    const [requiresAuthForLiked, setRequiresAuthForLiked] = useState(false);
     const [refreshSeed, setRefreshSeed] = useState(0);
 
     useEffect(() => {
@@ -82,16 +78,6 @@ export default function BlogPage() {
         })
             .then((response) => response.json())
             .then((data) => {
-                if (data.requiresAuth) {
-                    setRequiresAuthForLiked(true);
-                    setFeatured(null);
-                    setPosts([]);
-                    setTotalPages(0);
-                    setTotalResults(0);
-                    return;
-                }
-
-                setRequiresAuthForLiked(false);
                 const list = data.posts ?? [];
                 const hero = list.find((post: BlogPostCardData) => post.is_featured) || list[0] || null;
                 setFeatured(hero);
@@ -100,14 +86,13 @@ export default function BlogPage() {
                 setTotalResults(data.total ?? list.length);
             })
             .catch(() => {
-                setRequiresAuthForLiked(false);
                 setFeatured(null);
                 setPosts([]);
                 setTotalPages(1);
                 setTotalResults(0);
             })
             .finally(() => setLoading(false));
-    }, [contentFilter, page, refreshSeed, search, sortBy, status]);
+    }, [contentFilter, page, refreshSeed, search, sortBy]);
 
     useEffect(() => {
         const refreshFeed = () => setRefreshSeed((value) => value + 1);
@@ -198,7 +183,6 @@ export default function BlogPage() {
         { value: "all", label: isTr ? "Tümü" : "All", icon: Sparkles },
         { value: "blog", label: isTr ? "Sadece Blog" : "Only Blog", icon: BookOpen },
         { value: "news", label: isTr ? "Sadece Haber" : "Only News", icon: Newspaper },
-        { value: "liked", label: isTr ? "Beğendiklerim" : "Liked", icon: Heart },
     ];
 
     const formatDate = (value: string | null) => value
@@ -210,9 +194,7 @@ export default function BlogPage() {
         : "";
 
     const getTone = (post: BlogPostCardData) => post.category?.slug === NEWS_CATEGORY_SLUG ? "bg-[#e6c800]" : "bg-slate-900";
-    const activeFilterLabel = contentFilter === "liked"
-        ? (isTr ? "Beğendiklerim" : "Liked")
-        : filterItems.find((item) => item.value === contentFilter)?.label ?? filterItems[0].label;
+    const activeFilterLabel = filterItems.find((item) => item.value === contentFilter)?.label ?? filterItems[0].label;
     const activeSortLabel = sortBy === "popular" ? (isTr ? "En popüler" : "Most popular") : (isTr ? "En yeni" : "Newest");
     const blogTagRootHref = locale === "tr" ? "/blog-haberler/etiket" : `/${locale}/blog/tag`;
     const blogCategoryRootHref = locale === "tr" ? "/blog-haberler/kategori" : `/${locale}/blog/category`;
@@ -243,8 +225,6 @@ export default function BlogPage() {
 
     const resultHeadline = search
         ? (isTr ? `"${search}" için sonuçlar` : `Results for "${search}"`)
-        : contentFilter === "liked"
-            ? (isTr ? "Beğendiğiniz içerikler" : "Stories you liked")
         : contentFilter === "news"
             ? (isTr ? "Güncel haber akışı" : "Current news stream")
             : contentFilter === "blog"
@@ -338,10 +318,6 @@ export default function BlogPage() {
                                             key={item.value}
                                             type="button"
                                             onClick={() => {
-                                                if (item.value === "liked" && !isAuthenticated) {
-                                                    signIn(undefined, { callbackUrl: window.location.href });
-                                                    return;
-                                                }
                                                 setLoading(true);
                                                 setContentFilter(item.value);
                                                 setPage(1);
@@ -421,38 +397,16 @@ export default function BlogPage() {
                                             <div key={item} className="h-[380px] animate-pulse rounded-2xl border border-[#343131]/[0.06] bg-white/70" />
                                         ))}
                                     </div>
-                                ) : requiresAuthForLiked ? (
-                                    <div className="rounded-[32px] border border-[#343131]/[0.06] bg-white px-8 py-20 text-center shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-                                        <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-[#e6c800]/10 text-[#e6c800]">
-                                            <Heart size={36} />
-                                        </div>
-                                        <h3 className="text-2xl font-bold text-[#0e0e0e]">
-                                            {isTr ? "Beğendiklerinizi görmek için giriş yapın" : "Sign in to view your liked stories"}
-                                        </h3>
-                                        <p className="mx-auto mt-3 max-w-xl text-base leading-7 text-[#343131]/60">
-                                            {isTr
-                                                ? "Beğendiğiniz blog ve haberleri tek akışta görmek için hesabınızla giriş yapabilirsiniz."
-                                                : "Sign in to revisit the blog posts and news stories you have liked."}
-                                        </p>
-                                        <Link href="/login" className="mt-8 inline-flex items-center gap-2 rounded-2xl bg-[#0e0e0e] px-6 py-3 font-semibold text-white transition-colors hover:bg-[#1a1a1a]">
-                                            {isTr ? "Giriş Yap" : "Sign In"}
-                                            <Heart size={16} />
-                                        </Link>
-                                    </div>
                                 ) : allVisiblePosts.length === 0 ? (
                                     <div className="rounded-[32px] border border-[#343131]/[0.06] bg-white px-8 py-20 text-center shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
                                         <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-[#e6c800]/10 text-[#e6c800]">
-                                            {contentFilter === "liked" ? <Heart size={36} /> : <BookOpen size={36} />}
+                                            <BookOpen size={36} />
                                         </div>
                                         <h3 className="text-2xl font-bold text-[#0e0e0e]">
-                                            {contentFilter === "liked"
-                                                ? (isTr ? "Henüz beğendiğiniz içerik yok" : "You have not liked any stories yet")
-                                                : search ? t("searchEmptyTitle") : t("noPostsYet")}
+                                            {search ? t("searchEmptyTitle") : t("noPostsYet")}
                                         </h3>
                                         <p className="mx-auto mt-3 max-w-xl text-base leading-7 text-[#343131]/60">
-                                            {contentFilter === "liked"
-                                                ? (isTr ? "Bir blog yazısı ya da haberi beğendiğinizde burada tekrar kolayca bulabilirsiniz." : "When you like a blog post or news story, you will be able to revisit it here.")
-                                                : search ? t("searchEmptyDesc") : t("emptyDesc")}
+                                            {search ? t("searchEmptyDesc") : t("emptyDesc")}
                                         </p>
                                         {quickTags.length > 0 && (
                                             <div className="mt-8 flex flex-wrap justify-center gap-2">

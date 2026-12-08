@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { FolderKanban, Network, Users, BookOpen, Clock, Activity, Package, Receipt, MessageSquare, Eye, Heart } from "lucide-react";
+import { FolderKanban, Network, BookOpen, Clock, Activity, MessageSquare, Eye } from "lucide-react";
 import Link from "next/link";
 import { AdminPageHeader, AdminStatsCard, AdminCard, AdminEmptyState, AdminBadge } from "@/components/admin";
 
@@ -9,46 +9,30 @@ export default async function AdminDashboard() {
     const [
         projectCount,
         apiCount,
-        userCount,
-        activeUserCount,
-        suspendedUserCount,
         blogCount,
         publishedBlogCount,
         draftBlogCount,
-        commentsPendingCount,
         blogViewsSum,
-        blogLikesCount,
-        productCount,
-        paymentCount,
-        pendingPaymentCount,
+        newMessageCount,
     ] = await Promise.all([
         prisma.project.count(),
         prisma.apiConnection.count(),
-        prisma.user.count(),
-        prisma.user.count({ where: { status: "active" } }),
-        prisma.user.count({ where: { status: "suspended" } }),
         prisma.blogPost.count(),
         prisma.blogPost.count({ where: { published: true } }),
         prisma.blogPost.count({ where: { published: false } }),
-        prisma.blogComment.count({ where: { status: "pending" } }),
         prisma.blogPost.aggregate({ _sum: { view_count: true } }).then((r) => r._sum.view_count ?? 0),
-        prisma.blogLike.count(),
-        prisma.product.count(),
-        prisma.payment.count(),
-        prisma.payment.count({ where: { status: "pending" } }),
+        prisma.contactMessage.count({ where: { status: "new" } }),
     ]);
 
-    const [recentPosts, recentComments] = await Promise.all([
+    const [recentPosts, recentMessages] = await Promise.all([
         prisma.blogPost.findMany({
             orderBy: { created_at: "desc" },
             take: 5,
             select: { id: true, title_tr: true, title_en: true, published: true, author: true, created_at: true },
         }),
-        prisma.blogComment.findMany({
-            where: { status: "pending" },
+        prisma.contactMessage.findMany({
+            orderBy: { createdAt: "desc" },
             take: 5,
-            orderBy: { created_at: "desc" },
-            include: { post: { select: { title_tr: true, slug: true } } },
         }),
     ]);
 
@@ -60,15 +44,12 @@ export default async function AdminDashboard() {
             />
 
             {/* Stats Grid */}
-            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6 gap-6">
+            <div className="grid grid-cols-2 xl:grid-cols-5 gap-6">
+                <AdminStatsCard label="Yeni Mesaj" value={newMessageCount} icon={<MessageSquare size={20} />} accent={newMessageCount > 0 ? "amber" : "emerald"} href="/admin/contacts" />
                 <AdminStatsCard label="Proje" value={projectCount} icon={<FolderKanban size={20} />} accent="slate" href="/admin/projects" />
-                <AdminStatsCard label="Blog Yazısı" value={blogCount} subtext={`${publishedBlogCount} yayında · ${draftBlogCount} taslak${commentsPendingCount > 0 ? ` · ${commentsPendingCount} yorum bekliyor` : ""}`} icon={<BookOpen size={20} />} accent="violet" href="/admin/blog" />
+                <AdminStatsCard label="Blog Yazısı" value={blogCount} subtext={`${publishedBlogCount} yayında · ${draftBlogCount} taslak`} icon={<BookOpen size={20} />} accent="violet" href="/admin/blog" />
                 <AdminStatsCard label="Görüntülenme" value={blogViewsSum} icon={<Eye size={20} />} accent="gold" href="/admin/blog" />
-                <AdminStatsCard label="Beğeni" value={blogLikesCount} icon={<Heart size={20} />} accent="violet" href="/admin/blog" />
-                <AdminStatsCard label="Ürün" value={productCount} icon={<Package size={20} />} accent="slate" href="/admin/products" />
-                <AdminStatsCard label="Ödeme" value={paymentCount} subtext={pendingPaymentCount > 0 ? `${pendingPaymentCount} bekleyen` : undefined} icon={<Receipt size={20} />} accent={pendingPaymentCount > 0 ? "amber" : "emerald"} href="/admin/payments" />
                 <AdminStatsCard label="API" value={apiCount} icon={<Network size={20} />} accent="slate" href="/admin/apis" />
-                <AdminStatsCard label="Kullanıcı" value={userCount} subtext={`${activeUserCount} aktif${suspendedUserCount > 0 ? ` · ${suspendedUserCount} askıda` : ""}`} icon={<Users size={20} />} accent="emerald" href="/admin/users" />
             </div>
 
             {/* Recent Activity */}
@@ -127,7 +108,7 @@ export default async function AdminDashboard() {
                             { href: "/admin/blog/new", label: "Yeni Blog Yazısı", icon: "✍️" },
                             { href: "/admin/projects", label: "Yeni Proje", icon: "📁" },
                             { href: "/admin/apis", label: "API Ekle", icon: "🔌" },
-                            { href: "/admin/users", label: "Kullanıcı Ekle", icon: "👤" },
+                            { href: "/admin/news/new", label: "Yeni Haber", icon: "📰" },
                         ].map((action) => (
                             <Link
                                 key={action.href}
@@ -147,37 +128,33 @@ export default async function AdminDashboard() {
                     </div>
                 </AdminCard>
 
-                {/* Pending Comments */}
+                {/* Recent Messages */}
                 <AdminCard padding="lg">
                     <div className="flex items-center justify-between mb-6">
                         <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
                             <MessageSquare size={18} className="text-[#e6c800]" />
-                            Bekleyen Yorumlar
-                            {recentComments.length > 0 && (
-                                <AdminBadge variant="pending" label={`${recentComments.length}`} />
+                            Son Mesajlar
+                            {newMessageCount > 0 && (
+                                <AdminBadge variant="pending" label={`${newMessageCount} yeni`} />
                             )}
                         </h2>
-                        <Link href="/admin/blog/comments" className="text-sm font-semibold text-slate-500 hover:text-slate-900 transition-colors">
+                        <Link href="/admin/contacts" className="text-sm font-semibold text-slate-500 hover:text-slate-900 transition-colors">
                             Tümünü Gör →
                         </Link>
                     </div>
-                    {recentComments.length === 0 ? (
+                    {recentMessages.length === 0 ? (
                         <AdminEmptyState
                             icon={<MessageSquare size={40} />}
-                            title="Bekleyen yorum yok"
-                            description="Onay bekleyen blog yorumu bulunmuyor."
-                            action={
-                                <Link href="/admin/blog/comments" className="text-sm font-semibold text-[#e6c800] hover:text-[#c9ad00] transition-colors">
-                                    Yorumları Görüntüle
-                                </Link>
-                            }
+                            title="Henüz mesaj yok"
+                            description="İletişim formundan gelen talepler burada görünür."
                         />
                     ) : (
                         <div className="space-y-3">
-                            {recentComments.map((c) => (
-                                <Link key={c.id} href={`/admin/blog/comments?post=${c.post_id}`} className="block p-4 rounded-xl hover:bg-slate-50 transition-colors border border-slate-100">
-                                    <p className="text-sm text-slate-900 line-clamp-2">{c.content}</p>
-                                    <p className="text-xs text-slate-500 mt-1">{c.post?.title_tr} · {new Date(c.created_at).toLocaleDateString("tr-TR")}</p>
+                            {recentMessages.map((m) => (
+                                <Link key={m.id} href="/admin/contacts" className="block p-4 rounded-xl hover:bg-slate-50 transition-colors border border-slate-100">
+                                    <p className="text-sm font-semibold text-slate-900 truncate">{m.name}{m.subject ? ` · ${m.subject}` : ""}</p>
+                                    <p className="text-sm text-slate-600 line-clamp-2 mt-0.5">{m.message}</p>
+                                    <p className="text-xs text-slate-500 mt-1">{new Date(m.createdAt).toLocaleDateString("tr-TR")}</p>
                                 </Link>
                             ))}
                         </div>

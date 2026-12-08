@@ -24,14 +24,7 @@ export function ClientEnhancements({ locale }: { locale: string }) {
   const pathname = usePathname();
   const normalizedPath = pathname?.replace(/^\/en/, "") || "/";
   const isHomepage = normalizedPath === "/";
-  const isAuthRoute =
-    normalizedPath === "/login" ||
-    normalizedPath === "/register" ||
-    normalizedPath === "/forgot-password" ||
-    normalizedPath === "/reset-password" ||
-    normalizedPath === "/verify-email" ||
-    normalizedPath === "/verify-email-required" ||
-    normalizedPath === "/admin/login";
+  const isAuthRoute = normalizedPath === "/admin/login";
 
   return (
     <>

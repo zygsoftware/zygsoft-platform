@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, FolderKanban, Network, LogOut, BookOpen, Users, ChevronRight, Receipt, Package, MessageSquare, LifeBuoy, BarChart3, Newspaper } from "lucide-react";
+import { LayoutDashboard, FolderKanban, Network, LogOut, BookOpen, ChevronRight, MessageSquare, BarChart3, Newspaper } from "lucide-react";
 import { signOut } from "next-auth/react";
 
 const navGroups = [
@@ -17,25 +17,21 @@ const navGroups = [
     {
         label: "İçerik",
         items: [
-            { href: "/admin/products", label: "Mağaza Ürünleri", icon: Package },
             { href: "/admin/blog", label: "Blog Yazıları", icon: BookOpen },
             { href: "/admin/news", label: "Haberler", icon: Newspaper },
             { href: "/admin/projects", label: "Projeler", icon: FolderKanban },
-            { href: "/admin/payments", label: "Ödemeler", icon: Receipt },
         ],
     },
     {
-        label: "Müşteri",
+        label: "Gelen Kutusu",
         items: [
             { href: "/admin/contacts", label: "İletişim Talepleri", icon: MessageSquare },
-            { href: "/admin/support",  label: "Destek Talepleri",   icon: LifeBuoy },
         ],
     },
     {
         label: "Sistem",
         items: [
             { href: "/admin/apis", label: "API Bağlantıları", icon: Network },
-            { href: "/admin/users", label: "Kullanıcılar", icon: Users },
         ],
     },
 ];

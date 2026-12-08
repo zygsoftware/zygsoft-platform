@@ -2,22 +2,11 @@
 
 import { signIn } from "next-auth/react";
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion, useReducedMotion } from "framer-motion";
-import { Mail, ShieldCheck } from "lucide-react";
-import {
-    AuthShell,
-    AuthFormPanel,
-    AuthInput,
-    PasswordField,
-    AuthHeroPanel,
-    AuthStatus,
-    AuthActions,
-} from "@/components/auth";
+import Image from "next/image";
+import { Loader2, ShieldCheck } from "lucide-react";
 
 export default function AdminLoginClient() {
-    const reduceMotion = useReducedMotion();
     const router = useRouter();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -36,21 +25,10 @@ export default function AdminLoginClient() {
                 callbackUrl: "/admin/dashboard",
             });
 
-            if (!res) {
-                setError("Giris istegi tamamlanamadi. Lutfen tekrar deneyin.");
+            if (!res || res.error || !res.ok) {
+                setError("E-posta veya şifre hatalı.");
                 return;
             }
-
-            if (res.error) {
-                setError("E-posta veya şifre hatalı. Lütfen tekrar deneyin.");
-                return;
-            }
-
-            if (!res.ok) {
-                setError("Giris yapilamadi. Lutfen tekrar deneyin.");
-                return;
-            }
-
             router.replace(res.url || "/admin/dashboard");
         } catch {
             setError("Bağlantı hatası oluştu. Lütfen tekrar deneyin.");
@@ -60,83 +38,54 @@ export default function AdminLoginClient() {
     };
 
     return (
-        <AuthShell
-            hero={
-                <AuthHeroPanel
-                    title="Yönetim Paneli"
-                    subtitle="Projelerinizi, blog yazılarınızı ve müşteri bağlantılarınızı tek bir yerden yönetin."
-                    icon={<ShieldCheck size={40} strokeWidth={1.5} />}
-                    features={[
-                        { label: "Projeler", value: "∞" },
-                        { label: "Blog", value: "✓" },
-                        { label: "API", value: "✓" },
-                    ]}
-                    footer={
-                        <div className="text-[11px] font-bold uppercase tracking-wider text-white/50">
-                            Yalnızca yetkili yöneticiler
-                        </div>
-                    }
-                />
-            }
-        >
-            <AuthFormPanel>
-                <div className="mb-8 lg:hidden">
-                    <Link
-                        href="/"
-                        className="rounded font-display text-2xl font-black tracking-tighter text-[#343131] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e6c800] focus-visible:ring-offset-2"
-                    >
-                        ZYG<span className="text-[#e6c800]">SOFT</span>
-                    </Link>
+        <main className="min-h-screen flex items-center justify-center bg-[#f9f7f3] px-6">
+            <div className="w-full max-w-sm">
+                <div className="mb-10 flex flex-col items-center text-center">
+                    <Image src="/brand/ZYGLogo.png" alt="ZYGSOFT" width={160} height={32} className="h-8 w-auto mb-6" priority />
+                    <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#343131]/55">
+                        <ShieldCheck size={14} className="text-[#e6c800]" />
+                        Yönetim Paneli
+                    </div>
                 </div>
 
-                <div className="mt-8">
-                    <div className="mb-8">
-                        <h1 className="text-2xl font-display font-black text-[#343131]">Tekrar hoş geldiniz</h1>
-                        <p className="mt-1.5 text-sm font-medium text-zinc-600">
-                            Panelinize erişmek için hesabınıza giriş yapın.
-                        </p>
-                    </div>
-
-                    {error ? (
-                        <div className="mb-6">
-                            <AuthStatus type="error">{error}</AuthStatus>
-                        </div>
-                    ) : null}
-
-                    <motion.form
-                        initial={reduceMotion ? {} : { opacity: 0, x: -12 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.2 }}
-                        onSubmit={handleLogin}
-                        className="space-y-5"
-                    >
-                        <AuthInput
-                            label="E-posta"
+                <form onSubmit={handleLogin} className="space-y-4">
+                    <div>
+                        <label htmlFor="email" className="mb-1.5 block text-xs font-semibold text-[#343131]/70">E-posta</label>
+                        <input
+                            id="email"
                             type="email"
+                            autoComplete="username"
                             required
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            placeholder="admin@zygsoft.com"
-                            icon={<Mail size={18} />}
+                            className="w-full rounded-xl border border-[#343131]/15 bg-white px-4 py-3 text-sm text-[#343131] outline-none transition focus:border-[#e6c800] focus:ring-2 focus:ring-[#e6c800]/30"
                         />
-
-                        <PasswordField
-                            label="Şifre"
+                    </div>
+                    <div>
+                        <label htmlFor="password" className="mb-1.5 block text-xs font-semibold text-[#343131]/70">Şifre</label>
+                        <input
+                            id="password"
+                            type="password"
+                            autoComplete="current-password"
                             required
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            placeholder="••••••••"
-                            forgotLink="/forgot-password"
+                            className="w-full rounded-xl border border-[#343131]/15 bg-white px-4 py-3 text-sm text-[#343131] outline-none transition focus:border-[#e6c800] focus:ring-2 focus:ring-[#e6c800]/30"
                         />
+                    </div>
 
-                        <AuthActions submitLabel="Giriş Yap" loading={loading} />
-                    </motion.form>
-                </div>
+                    {error && <p role="alert" className="text-sm font-medium text-red-600">{error}</p>}
 
-                <p className="mt-8 text-center text-xs font-medium text-zinc-500">
-                    Bu panel yalnızca yetkili ZYGSOFT yöneticileri içindir.
-                </p>
-            </AuthFormPanel>
-        </AuthShell>
+                    <button
+                        type="submit"
+                        disabled={loading}
+                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#343131] px-4 py-3.5 text-sm font-bold text-white transition hover:bg-[#e6c800] hover:text-[#343131] disabled:opacity-60"
+                    >
+                        {loading ? <Loader2 size={16} className="animate-spin" /> : null}
+                        Giriş Yap
+                    </button>
+                </form>
+            </div>
+        </main>
     );
 }

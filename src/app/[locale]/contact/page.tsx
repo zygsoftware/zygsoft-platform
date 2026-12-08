@@ -19,7 +19,7 @@ export default function Contact() {
         ? [
               {
                   q: "Hangi konularda size yazabilirim?",
-                  a: "Kurumsal web sitesi, özel yazılım, müşteri paneli, abonelikli dijital ürün, UDF ve belge araçları, marka görünürlüğü, SEO altyapısı, dijital dönüşüm danışmanlığı ve mevcut sistemlerin iyileştirilmesi gibi başlıklarda bize yazabilirsiniz. Eğer talebiniz tam olarak hangi kategoriye girdiğini bilmiyorsa da sorun değil; ihtiyacı birlikte netleştiririz.",
+                  a: "Kurumsal web sitesi, özel yazılım, marka görünürlüğü, SEO altyapısı, dijital dönüşüm danışmanlığı ve mevcut sistemlerin iyileştirilmesi gibi başlıklarda bize yazabilirsiniz. Eğer talebiniz tam olarak hangi kategoriye girdiğini bilmiyorsa da sorun değil; ihtiyacı birlikte netleştiririz.",
               },
               {
                   q: "İlk görüşme ve ön değerlendirme ücretli mi?",
@@ -38,10 +38,6 @@ export default function Contact() {
                   a: "Her ikisini de yapıyoruz. Sıfırdan ürün veya web sitesi geliştirebildiğimiz gibi, mevcut sitelerde performans iyileştirmesi, mobil responsive düzenleme, dönüşüm akışı sadeleştirme, panel geliştirme, içerik yapısının güçlendirilmesi ve teknik bakım gibi işlere de destek veriyoruz.",
               },
               {
-                  q: "Hukuk araçları paketi ve dijital ürünler için süreç nasıl işliyor?",
-                  a: "Ücretsiz hesabınızı oluşturduktan sonra ilgili paketi seçebilir, ödeme bildirimi yapabilir ve onay sonrası paneli kullanmaya başlayabilirsiniz. Ayrıca ihtiyaç duyarsanız ürün seçimi, paket kapsamı ve kullanım senaryoları konusunda da yönlendirme sağlıyoruz.",
-              },
-              {
                   q: "İletişim formundan gönderdiğim bilgiler güvende mi?",
                   a: "Evet. Bize gönderdiğiniz bilgiler yalnızca talebinize yanıt verebilmek, proje değerlendirmesi yapmak ve gerektiğinde sizinle tekrar iletişime geçmek amacıyla işlenir. Bu bilgiler üçüncü kişilerle paylaşılmaz ve gereksiz şekilde dolaşıma sokulmaz.",
               },
@@ -53,7 +49,7 @@ export default function Contact() {
         : [
               {
                   q: "What can I contact you about?",
-                  a: "You can contact us for corporate websites, custom software, customer dashboards, subscription products, UDF and document tools, brand visibility, SEO foundations, digital transformation consulting, or improving an existing system. If you are not sure how to categorize the need yet, that is completely fine; we can define it together.",
+                  a: "You can contact us for corporate websites, custom software, brand visibility, SEO foundations, digital transformation consulting, or improving an existing system. If you are not sure how to categorize the need yet, that is completely fine; we can define it together.",
               },
               {
                   q: "Is the first consultation and evaluation paid?",
@@ -70,10 +66,6 @@ export default function Contact() {
               {
                   q: "Do you only take new projects, or can you improve an existing system too?",
                   a: "We do both. We can build a product or website from scratch, and we also work on improving existing sites through performance optimization, mobile responsiveness, clearer conversion flow, dashboard enhancements, content structure improvements, and ongoing technical support.",
-              },
-              {
-                  q: "How does the process work for your legal tools and digital products?",
-                  a: "After creating your free account, you can choose the relevant package, submit your payment notification, and start using the panel once it is approved. If needed, we can also guide you on package selection, scope, and the most suitable usage scenario.",
               },
               {
                   q: "Is the information I submit through the form secure?",
@@ -215,7 +207,6 @@ export default function Contact() {
                                         <li>{isTr ? "Ne yapmak istediğiniz ya da hangi sorunu çözmeye çalıştığınız" : "What you want to build or what kind of problem you are trying to solve"}</li>
                                         <li>{isTr ? "Varsa mevcut web siteniz, paneliniz veya kullandığınız sistemler" : "Your existing website, dashboard, or current tools if there are any"}</li>
                                         <li>{isTr ? "Beklenen teslim süresi, öncelikler ve varsa teknik kısıtlar" : "Your desired timeline, business priorities, and any technical constraints"}</li>
-                                        <li>{isTr ? "Eğer konu dijital ürünse, hangi paket ya da kullanım senaryosuyla ilgilendiğiniz" : "If it is about a digital product, which package or use case you are considering"}</li>
                                     </ul>
                                 </div>
 
@@ -251,12 +242,12 @@ export default function Contact() {
                                     </h3>
                                     <p className="mt-3 text-sm leading-7 text-[#6f685c] md:text-[15px]">
                                         {isTr
-                                            ? "Bazen ihtiyaç nettir, bazen sadece problem hissedilir ama çözüm yolu henüz görünmez. Her iki durumda da bize yazabilirsiniz. Gerek yeni bir proje, gerek mevcut sitenin iyileştirilmesi, gerekse dijital ürün seçimi olsun; ilk adımda konuyu birlikte netleştirmek çoğu zaman en büyük kazanımdır."
-                                            : "Sometimes the need is clear, and sometimes the problem is obvious but the right solution path is still unclear. In both cases, you can reach out. Whether it is a new build, improving an existing site, or choosing the right digital product, clarifying the problem together is often the most valuable first step."}
+                                            ? "Bazen ihtiyaç nettir, bazen sadece problem hissedilir ama çözüm yolu henüz görünmez. Her iki durumda da bize yazabilirsiniz. Gerek yeni bir proje, gerek mevcut sitenin iyileştirilmesi, gerekse doğru hizmetin seçimi olsun; ilk adımda konuyu birlikte netleştirmek çoğu zaman en büyük kazanımdır."
+                                            : "Sometimes the need is clear, and sometimes the problem is obvious but the right solution path is still unclear. In both cases, you can reach out. Whether it is a new build, improving an existing site, or choosing the right service, clarifying the problem together is often the most valuable first step."}
                                     </p>
                                     <div className="mt-6">
-                                        <Link href="/dijital-urunler" className="btn-primary inline-flex">
-                                            {isTr ? "Dijital Ürünleri İncele" : "Explore Digital Products"} <ArrowRight size={16} />
+                                        <Link href="/services" className="btn-primary inline-flex">
+                                            {isTr ? "Hizmetlerimizi İncele" : "Explore Our Services"} <ArrowRight size={16} />
                                         </Link>
                                     </div>
                                 </div>
